@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
@@ -80,6 +80,13 @@ type CommandType =
   | "DEV_MODE_DISABLE"
   | "APPLY_RESTRICTIONS";
 
+const fleetCards = [
+  { status: null, stat: "total", label: "Fleet Enrolled", icon: Smartphone, tone: "primary" },
+  { status: "Locked", stat: "locked", label: "Locked (Policy Hold)", icon: Lock, tone: "warning" },
+  { status: "Assigned", stat: "unlocked", label: "Active & Unlocked", icon: Unlock, tone: "success" },
+  { status: "Released", stat: "released", label: "Released (Settled)", icon: ShieldOff, tone: "primary" },
+] as const;
+
 function DevicesPage() {
   const [devices, setDevices] = useState<DeviceData[]>([]);
   const [dealers, setDealers] = useState<DealerOption[]>([]);
@@ -89,6 +96,9 @@ function DevicesPage() {
 
   const [search, setSearch] = useState("");
   const [dealerFilter, setDealerFilter] = useState("all");
+
+  const [fleetFilter, setFleetFilter] = useState<(typeof fleetCards)[number]["status"]>(null);
+  const latestRequest = useRef(0);
 
   const [stats, setStats] = useState({ total: 0, locked: 0, unlocked: 0, released: 0 });
 
@@ -104,16 +114,20 @@ function DevicesPage() {
   }, []);
 
   const fetchDevices = async (page = 1) => {
+    const request = ++latestRequest.current;
     setLoading(true);
     try {
       const query = new URLSearchParams({
         page: String(page),
         limit: "10",
+        ...(fleetFilter ? { status: fleetFilter } : {}),
+        ...(fleetFilter === "Locked" || fleetFilter === "Assigned" ? { enrollmentStatus: "ENROLLED" } : {}),
         ...(search ? { search } : {}),
         ...(dealerFilter && dealerFilter !== "all" ? { dealerId: dealerFilter } : {}),
       }).toString();
 
       const res = await apiClient.get(`/devices?${query}`);
+      if (request !== latestRequest.current) return;
       if (res.success) {
         setDevices(res.data);
         if (res.meta?.pagination) {
@@ -123,7 +137,7 @@ function DevicesPage() {
       }
 
       const summaryRes = await apiClient.get("/bi/summary");
-      if (summaryRes.success) {
+      if (request === latestRequest.current && summaryRes.success) {
         setStats({
           total: summaryRes.data.totalDevicesEnrolled,
           locked: summaryRes.data.devicesLocked,
@@ -132,15 +146,15 @@ function DevicesPage() {
         });
       }
     } catch (err: any) {
-      toast.error("Failed to load devices list", { description: err.message });
+      if (request === latestRequest.current) toast.error("Failed to load devices list", { description: err.message });
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchDevices(1);
-  }, [search, dealerFilter]);
+  }, [search, dealerFilter, fleetFilter]);
 
   const fetchDeviceDetails = async (device: DeviceData) => {
     setSelectedDevice(device);
@@ -383,10 +397,18 @@ function DevicesPage() {
       />
 
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-        <KpiCard label="Fleet Enrolled" value={stats.total.toLocaleString()} icon={Smartphone} tone="primary" />
-        <KpiCard label="Locked (Policy Hold)" value={stats.locked.toLocaleString()} icon={Lock} tone="warning" />
-        <KpiCard label="Active & Unlocked" value={stats.unlocked.toLocaleString()} icon={Unlock} tone="success" />
-        <KpiCard label="Released (Settled)" value={stats.released.toLocaleString()} icon={ShieldOff} tone="primary" />
+        {fleetCards.map(({ status, stat, label, icon, tone }) => (
+          <button
+            key={stat}
+            type="button"
+            aria-label={label}
+            aria-pressed={fleetFilter === status}
+            onClick={() => setFleetFilter(status)}
+            className="grid min-w-0 cursor-pointer rounded-3xl text-left aria-pressed:outline-2 aria-pressed:outline-primary focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <KpiCard label={label} value={stats[stat].toLocaleString()} icon={icon} tone={tone} />
+          </button>
+        ))}
       </div>
 
       {/* Filter and Search Bar */}
@@ -431,8 +453,8 @@ function DevicesPage() {
         loading={loading}
         rowActions={actions}
         hideSearch
-        emptyTitle="No devices enrolled yet"
-        emptyDescription="Devices will appear here once enrolled through authorized dealer store applications."
+        emptyTitle={fleetFilter ? "No matching devices" : "No devices enrolled yet"}
+        emptyDescription={fleetFilter ? "Try another fleet card or adjust your search or dealer filter." : "Devices will appear here once enrolled through authorized dealer store applications."}
       />
 
       {pagination.pages > 1 && (
