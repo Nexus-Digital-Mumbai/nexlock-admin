@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Search, Loader2, Store, User, CreditCard, Smartphone, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { apiClient } from "@/lib/api-client";
-import { cn } from "@/lib/utils";
+import { useListSearch } from "./ListSearch";
 
 interface SearchResultItem {
   id: string;
@@ -13,20 +13,10 @@ interface SearchResultItem {
 }
 
 export function UniversalSearch() {
-  const [query, setQuery] = useState("");
+  const { query, setQuery, term: debouncedQuery } = useListSearch();
   const [isOpen, setIsOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  // Debounced query state
-  const [debouncedQuery, setDebouncedQuery] = useState("");
-
-  useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedQuery(query);
-    }, 250);
-    return () => clearTimeout(handler);
-  }, [query]);
 
   // Click outside detection & keyboard shortcuts
   useEffect(() => {
@@ -55,13 +45,13 @@ export function UniversalSearch() {
   }, []);
 
   // Fetch search results
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["universal-search", debouncedQuery],
     queryFn: () => {
       if (!debouncedQuery || debouncedQuery.trim().length < 2) return null;
       return apiClient.get(`/bi/search?q=${encodeURIComponent(debouncedQuery)}`);
     },
-    enabled: debouncedQuery.trim().length >= 2,
+    enabled: isOpen && debouncedQuery.length >= 2,
   });
 
   const results = data?.data || { dealers: [], customers: [], devices: [] };
@@ -74,13 +64,9 @@ export function UniversalSearch() {
     setIsOpen(false);
     setQuery("");
 
-    if (item.type === "Dealer") {
-      window.location.href = `/dealers?search=${item.subtitle}`;
-    } else if (item.type === "Customer") {
-      window.location.href = `/customers?search=${item.subtitle}`;
-    } else if (item.type === "Device") {
-      window.location.href = `/devices?search=${item.subtitle}`;
-    }
+    const paths = { Dealer: "/dealers", Customer: "/customers", Device: "/devices" };
+    const search = item.type === "Dealer" ? item.id : item.type === "Device" ? item.title : item.subtitle;
+    window.location.href = paths[item.type] + "?" + new URLSearchParams({ search });
   };
 
   const getTypeIcon = (type: string) => {
@@ -132,13 +118,15 @@ export function UniversalSearch() {
 
       {isOpen && query.trim().length >= 2 && (
         <div className="absolute left-0 right-0 top-full z-50 mt-2.5 max-h-[460px] overflow-y-auto rounded-2xl card-elevated p-2 shadow-2xl animate-in fade-in-50 slide-in-from-top-1 text-foreground dark:text-[#F5F8FF]">
-          {isLoading && query === debouncedQuery ? (
+          {isLoading || query.trim() !== debouncedQuery ? (
             <div className="flex items-center justify-center p-6 text-xs text-muted-foreground">
               <Loader2 className="mr-2 h-4 w-4 animate-spin text-primary" /> Searching Nexus database…
             </div>
+          ) : isError ? (
+            <div className="p-6 text-center text-xs text-muted-foreground">Search could not load. Please try again.</div>
           ) : !hasResults ? (
             <div className="p-6 text-center text-xs text-muted-foreground">
-              No matching records found for <span className="font-semibold text-foreground">"{query}"</span>
+              No matching dealers, customers or devices for <span className="font-semibold text-foreground">"{query}"</span>
             </div>
           ) : (
             <div className="space-y-3 p-1">

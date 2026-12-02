@@ -1,11 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import {
   Plus, Users, KeyRound, Eye, Pencil, Ban, Play, Trash2, LogOut, RefreshCw, Filter, ShieldCheck, Activity, Shield
 } from "lucide-react";
 import { PageHeader } from "@/components/nexlock/PageHeader";
 import { KpiCard } from "@/components/nexlock/KpiCard";
+import { useListSearch } from "@/components/nexlock/ListSearch";
 import { DataTable, type Column, type RowAction } from "@/components/nexlock/DataTable";
 import { StatusBadge } from "@/components/nexlock/StatusBadge";
 import { ConfirmDialog } from "@/components/nexlock/ConfirmDialog";
@@ -68,7 +69,8 @@ function UsersPage() {
   const [dealers, setDealers] = useState<DealerOption[]>([]);
 
   // Filters
-  const [search, setSearch] = useState("");
+  const { query: search, setQuery: setSearch, term } = useListSearch();
+  const latestRequest = useRef(0);
   const [statusFilter, setStatusFilter] = useState("all");
   const [roleFilter, setRoleFilter] = useState("all");
 
@@ -86,22 +88,24 @@ function UsersPage() {
   const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
+    const request = ++latestRequest.current;
     setLoading(true);
     try {
       const params = new URLSearchParams({ limit: "50" });
-      if (search) params.append("search", search);
+      if (term) params.append("search", term);
       if (statusFilter !== "all") params.append("status", statusFilter);
       if (roleFilter !== "all") params.append("roleId", roleFilter);
 
       const res = await apiClient.get<any>(`/users?${params}`);
+      if (request !== latestRequest.current) return;
       setItems(res.data.items);
       setTotal(res.data.total);
     } catch {
-      toast.error("Failed to load users");
+      if (request === latestRequest.current) toast.error("Failed to load users");
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
-  }, [search, statusFilter, roleFilter]);
+  }, [term, statusFilter, roleFilter]);
 
   useEffect(() => { load(); }, [load]);
 
