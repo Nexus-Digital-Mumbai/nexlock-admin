@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { PageHeader } from "@/components/nexlock/PageHeader";
 import { KpiCard } from "@/components/nexlock/KpiCard";
+import { useListSearch } from "@/components/nexlock/ListSearch";
 import { DataTable, type Column, type RowAction } from "@/components/nexlock/DataTable";
 import { StatusBadge } from "@/components/nexlock/StatusBadge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -94,7 +95,7 @@ function DevicesPage() {
   const [loading, setLoading] = useState(false);
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, pages: 1 });
 
-  const [search, setSearch] = useState("");
+  const { query: search, setQuery: setSearch, term } = useListSearch();
   const [dealerFilter, setDealerFilter] = useState("all");
 
   const [fleetFilter, setFleetFilter] = useState<(typeof fleetCards)[number]["status"]>(null);
@@ -122,7 +123,7 @@ function DevicesPage() {
         limit: "10",
         ...(fleetFilter ? { status: fleetFilter } : {}),
         ...(fleetFilter === "Locked" || fleetFilter === "Assigned" ? { enrollmentStatus: "ENROLLED" } : {}),
-        ...(search ? { search } : {}),
+        ...(term ? { search: term } : {}),
         ...(dealerFilter && dealerFilter !== "all" ? { dealerId: dealerFilter } : {}),
       }).toString();
 
@@ -154,7 +155,7 @@ function DevicesPage() {
 
   useEffect(() => {
     fetchDevices(1);
-  }, [search, dealerFilter, fleetFilter]);
+  }, [term, dealerFilter, fleetFilter]);
 
   const fetchDeviceDetails = async (device: DeviceData) => {
     setSelectedDevice(device);

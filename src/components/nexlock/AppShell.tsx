@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { NotificationDrawer } from "./NotificationDrawer";
+import { ListSearchProvider } from "./ListSearch";
 import { UniversalSearch } from "./UniversalSearch";
 import { ThemeToggle } from "./ThemeToggle";
 import { Button } from "@/components/ui/button";
@@ -318,6 +319,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           collapsed ? "md:pl-[80px]" : "md:pl-[260px]"
         )}
       >
+        <ListSearchProvider key={pathname}>
         {/* Floating Glass Top Bar */}
         <header className="sticky top-0 z-30 flex h-20 items-center justify-between gap-4 px-5 md:px-8 py-3">
           <div className="flex items-center gap-3 flex-1">
@@ -405,6 +407,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="flex-1 p-5 md:p-8 animate-fade-up max-w-[1600px] w-full mx-auto">
           {children}
         </main>
+        </ListSearchProvider>
       </div>
     </div>
   );

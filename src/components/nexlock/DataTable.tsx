@@ -11,6 +11,7 @@ import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
+import { useListSearch } from "./ListSearch";
 import { toast } from "sonner";
 
 export interface Column<T> {
@@ -68,6 +69,7 @@ export function DataTable<T>({
   emptyDescription = "There are no items matching your search or filters.",
   emptyAction,
 }: DataTableProps<T>) {
+  const { term: headerSearch } = useListSearch();
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
   const [sort, setSort] = useState<{ key: string; dir: "asc" | "desc" } | null>(null);
@@ -118,8 +120,9 @@ export function DataTable<T>({
     let result = data;
 
     // Apply global search query
-    if (query && !hideSearch) {
-      const q = query.toLowerCase();
+    for (const term of hideSearch ? [] : [query, headerSearch]) {
+      const q = term.trim().toLowerCase();
+      if (!q) continue;
       result = result.filter((row) => {
         const keys = (searchKeys ?? (Object.keys(row as object) as (keyof T)[]));
         return keys.some((k) => String((row as Record<string, unknown>)[k as string] ?? "").toLowerCase().includes(q));
@@ -139,7 +142,7 @@ export function DataTable<T>({
     });
 
     return result;
-  }, [data, query, searchKeys, hideSearch, columnFilters, columns]);
+  }, [data, query, headerSearch, searchKeys, hideSearch, columnFilters, columns]);
 
   const sorted = useMemo(() => {
     if (!sort) return filtered;
@@ -410,8 +413,8 @@ export function DataTable<T>({
                     <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted/60 text-muted-foreground">
                       <Inbox className="h-6 w-6 text-primary/70" />
                     </div>
-                    <h4 className="mt-3 text-sm font-bold text-foreground">{emptyTitle}</h4>
-                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{emptyDescription}</p>
+                    <h4 className="mt-3 text-sm font-bold text-foreground">{headerSearch ? "No matching records" : emptyTitle}</h4>
+                    <p className="mt-1 text-xs text-muted-foreground leading-relaxed">{headerSearch ? "Try another search or clear the search field." : emptyDescription}</p>
                     {emptyAction && <div className="mt-4">{emptyAction}</div>}
                   </div>
                 </td>

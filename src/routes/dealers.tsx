@@ -20,6 +20,7 @@ export const Route = createFileRoute("/dealers")({
 
 type DealerStatus = "active" | "suspended" | "pending";
 interface DealerRow {
+  code: string;
   id: string;
   name: string;
   contact: string;
@@ -115,6 +116,7 @@ function DealersPage() {
       if (res.success) {
         const mapped = res.data.map((d: any) => ({
           id: d.id,
+          code: d.code,
           name: d.name,
           contact: d.contact,
           email: d.email,
@@ -438,7 +440,7 @@ function DealersPage() {
         rowKey={(r) => r.id}
         loading={loading}
         searchPlaceholder="Search dealers by name, ID, contact, city…"
-        searchKeys={["name", "id", "city", "contact", "email"]}
+        searchKeys={["name", "id", "code", "city", "contact", "email", "phone"]}
         rowActions={actions}
         onBulkDelete={(ids) => ui.setBulkDeleteIds(ids)}
         emptyTitle={zeroEnrollmentOnly ? "No zero-enrollment dealers" : "No dealers found"}
