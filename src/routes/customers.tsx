@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Users, Eye, Pencil, Camera, Search, UserCheck, Shield, Phone, Mail, Store, X } from "lucide-react";
 import { PageHeader } from "@/components/nexlock/PageHeader";
 import { KpiCard } from "@/components/nexlock/KpiCard";
+import { useListSearch } from "@/components/nexlock/ListSearch";
 import { DataTable, type Column, type RowAction } from "@/components/nexlock/DataTable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -41,7 +42,7 @@ const initials = (s: string) => s.split(" ").map((p) => p[0]).slice(0, 2).join("
 function CustomersPage() {
   const [customers, setCustomers] = useState<CustomerData[]>([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState("");
+  const { query: search, setQuery: setSearch, term } = useListSearch();
   const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, pages: 1 });
 
   const [viewOpen, setViewOpen] = useState(false);
@@ -52,16 +53,20 @@ function CustomersPage() {
   const [editForm, setEditForm] = useState({ name: "", phone: "", email: "" });
   const [saving, setSaving] = useState(false);
 
+  const latestRequest = useRef(0);
+
   const fetchCustomers = async (page = 1) => {
+    const request = ++latestRequest.current;
     setLoading(true);
     try {
       const query = new URLSearchParams({
         page: String(page),
         limit: "10",
-        ...(search ? { search } : {}),
+        ...(term ? { search: term } : {}),
       }).toString();
 
       const res = await apiClient.get(`/customers?${query}`);
+      if (request !== latestRequest.current) return;
       if (res.success) {
         setCustomers(res.data);
         if (res.meta?.pagination) {
@@ -70,15 +75,15 @@ function CustomersPage() {
         }
       }
     } catch (err: any) {
-      toast.error("Failed to load customers", { description: err.message });
+      if (request === latestRequest.current) toast.error("Failed to load customers", { description: err.message });
     } finally {
-      setLoading(false);
+      if (request === latestRequest.current) setLoading(false);
     }
   };
 
   useEffect(() => {
     fetchCustomers(1);
-  }, [search]);
+  }, [term]);
 
   const openViewDialog = (row: CustomerData) => {
     setViewCustomer(row);
