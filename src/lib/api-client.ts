@@ -16,7 +16,7 @@ const API_BASE =
     ? import.meta.env.VITE_API_URL
     : import.meta.env.DEV
       ? "/api/v1"
-      : "https://nexlock-backend.onrender.com/api/v1";
+      : "https://api.nexusdig.in/api/v1";
 
 // ---------- Refresh mutex ----------
 

@@ -16,7 +16,7 @@ const AUTH_KEY = `${STORAGE_PREFIX}auth`;
 const TOKEN_KEY = `${STORAGE_PREFIX}token`;
 const USER_KEY = `${STORAGE_PREFIX}user`;
 
-const API_BASE = import.meta.env.VITE_API_URL || "https://nexlock-backend.onrender.com/api/v1";
+const API_BASE = import.meta.env.VITE_API_URL || "https://api.nexusdig.in/api/v1";
 
 // BroadcastChannel for cross-tab sync (with fallback)
 const CHANNEL_NAME = "nexlock-auth";
