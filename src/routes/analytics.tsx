@@ -72,7 +72,7 @@ function TrendChart({
 
   return (
     <div className="overflow-hidden rounded-xl border border-border/80 bg-card p-5 shadow-xs transition-all">
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <div
             className="flex h-10 w-10 items-center justify-center rounded-xl border shadow-xs"
@@ -239,7 +239,7 @@ function AnalyticsPage() {
             </SelectContent>
           </Select>
 
-          <div className="glass-pill flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs text-[#071B5E] dark:text-[#8CA5C8] shadow-xs">
+          <div className="glass-pill flex max-w-full flex-wrap items-center gap-2 rounded-2xl sm:rounded-full px-3.5 py-1.5 text-xs text-[#071B5E] dark:text-[#8CA5C8] shadow-xs">
             <Calendar className="h-3.5 w-3.5 text-[#0755D8] dark:text-[#00D4FF]" />
             <input
               type="date"

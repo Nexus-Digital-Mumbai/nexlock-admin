@@ -400,7 +400,7 @@ function DealersPage() {
       />
 
       {/* KPI Cards Grid */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 2xl:grid-cols-6">
         <KpiCard label="Total Dealers" value={counts.total.toString()} icon={Store} tone="primary" />
         <KpiCard label="Active Partners" value={counts.active.toString()} icon={CheckCircle2} tone="success" />
         <KpiCard label="Pending KYC" value={counts.pending.toString()} icon={Building2} tone="warning" />

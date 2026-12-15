@@ -271,7 +271,7 @@ function UsersPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-3">
         <KpiCard label="Total Admin Users" value={total.toString()} sub="Platform operators" icon={Users} tone="primary" />
         <KpiCard label="Active Accounts" value={active.toString()} sub="Authorized sign-ins" icon={Play} tone="success" />
         <KpiCard label="Defined Roles" value={roles.length.toString()} sub="Access tier catalog" icon={KeyRound} tone="primary" />
@@ -437,7 +437,7 @@ function UsersPage() {
             </div>
           </DialogHeader>
           <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="rounded-xl border border-border/60 bg-muted/20 p-3">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Assigned Role</div>
                 <div className="mt-1 text-xs font-semibold text-foreground">{viewUser?.role}</div>

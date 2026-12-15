@@ -44,11 +44,11 @@ export function KpiCard({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden card-interactive p-5"
+        "group relative h-full min-w-0 overflow-hidden card-interactive p-4 xl:p-5"
       )}
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3.5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-2.5">
           <div
             className={cn(
               "flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl shadow-xs transition-transform duration-200 group-hover:scale-105",
@@ -57,7 +57,7 @@ export function KpiCard({
           >
             <Icon className="h-6 w-6" />
           </div>
-          <div>
+          <div className="min-w-0 [overflow-wrap:anywhere]">
             <div className="text-2xl font-extrabold tracking-tight text-foreground dark:text-[#FFFFFF] md:text-[28px] leading-tight font-sans">
               {value}
             </div>
@@ -99,7 +99,7 @@ export function KpiCard({
       </div>
 
       {sub && (
-        <div className="mt-3 border-t border-[#164675]/60 pt-2 text-[11px] text-[#8CA5C8] flex items-center justify-between">
+        <div className="mt-3 border-t border-[#164675]/60 pt-2 text-[11px] text-muted-foreground dark:text-[#8CA5C8] flex items-center justify-between">
           <span>{sub}</span>
         </div>
       )}

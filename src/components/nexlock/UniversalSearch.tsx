@@ -83,7 +83,7 @@ export function UniversalSearch() {
   };
 
   return (
-    <div ref={containerRef} className="relative w-full max-w-md md:max-w-lg">
+    <div ref={containerRef} className="relative col-span-2 row-start-2 min-w-0 w-full sm:max-w-lg">
       <div className="relative group">
         <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/80 transition-colors group-focus-within:text-primary pointer-events-none" />
         <Input
@@ -95,7 +95,7 @@ export function UniversalSearch() {
             setIsOpen(true);
           }}
           onFocus={() => setIsOpen(true)}
-          className="h-11 pl-11 pr-16 glass-pill w-full text-xs md:text-sm text-foreground dark:text-[#F5F8FF] placeholder:text-[#4B6188]/70 dark:placeholder:text-[#8CA5C8]/75 hover:border-primary/40 dark:hover:border-[#00D4FF]/50 focus-visible:border-primary dark:focus-visible:border-[#00D4FF] focus-visible:ring-2 focus-visible:ring-primary/25 transition-all duration-200"
+          className="h-11 pl-11 pr-16 md:pr-28 glass-pill w-full text-xs md:text-sm text-foreground dark:text-[#F5F8FF] placeholder:text-[#4B6188]/70 dark:placeholder:text-[#8CA5C8]/75 hover:border-primary/40 dark:hover:border-[#00D4FF]/50 focus-visible:border-primary dark:focus-visible:border-[#00D4FF] focus-visible:ring-2 focus-visible:ring-primary/25 transition-all duration-200"
         />
         <div className="absolute right-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
           {query && (
@@ -117,7 +117,7 @@ export function UniversalSearch() {
       </div>
 
       {isOpen && query.trim().length >= 2 && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2.5 max-h-[460px] overflow-y-auto rounded-2xl card-elevated p-2 shadow-2xl animate-in fade-in-50 slide-in-from-top-1 text-foreground dark:text-[#F5F8FF]">
+        <div className="absolute left-0 right-0 top-full z-50 mt-2.5 max-h-[min(460px,calc(100dvh-8rem))] break-words overscroll-contain overflow-y-auto rounded-2xl card-elevated p-2 shadow-2xl animate-in fade-in-50 slide-in-from-top-1 text-foreground dark:text-[#F5F8FF]">
           {isLoading || query.trim() !== debouncedQuery ? (
             <div className="flex items-center justify-center p-6 text-xs text-muted-foreground">
               <Loader2 className="mr-2 h-4 w-4 animate-spin text-primary" /> Searching Nexus database…

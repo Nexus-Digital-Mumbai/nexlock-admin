@@ -19,8 +19,8 @@ export function PageHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-7 flex flex-col gap-4 border-b border-white/60 dark:border-[#164675]/80 pb-6 md:flex-row md:items-end md:justify-between">
-      <div className="space-y-1.5">
+    <div className="mb-7 flex flex-col gap-4 border-b border-white/60 dark:border-[#164675]/80 pb-6 md:flex-row md:flex-wrap md:items-end md:justify-between">
+      <div className="min-w-0 space-y-1.5 md:flex-1 md:basis-72">
         {breadcrumbs && breadcrumbs.length > 0 && (
           <nav className="mb-2.5 inline-flex items-center gap-1.5 rounded-full border border-white/80 dark:border-[#164675] bg-white/70 dark:bg-[#0B1D38]/80 px-3 py-1 text-xs text-muted-foreground dark:text-[#8CA5C8] shadow-xs backdrop-blur-md">
             {breadcrumbs.map((c, i) => (
@@ -51,7 +51,7 @@ export function PageHeader({
         )}
       </div>
       {actions && (
-        <div className="flex shrink-0 flex-wrap items-center gap-2.5">{actions}</div>
+        <div className="flex max-w-full flex-wrap items-center gap-2.5">{actions}</div>
       )}
     </div>
   );

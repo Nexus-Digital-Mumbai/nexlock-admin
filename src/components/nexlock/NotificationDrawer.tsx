@@ -217,7 +217,7 @@ export function NotificationDrawer() {
               variant="ghost"
               size="icon"
               onClick={() => deleteMutation.mutate(item.id)}
-              className="h-6 w-6 text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10 transition-colors opacity-0 group-hover:opacity-100"
+              className="h-6 w-6 text-muted-foreground/50 hover:text-destructive hover:bg-destructive/10 transition-colors opacity-100 md:opacity-0 md:group-hover:opacity-100 focus-visible:opacity-100"
               title="Delete notification"
             >
               <Trash2 className="h-3 w-3" />
@@ -246,7 +246,7 @@ export function NotificationDrawer() {
         </button>
       </SheetTrigger>
       <SheetContent className="w-full sm:max-w-md flex flex-col p-0 card-elevated border-l border-border shadow-2xl">
-        <SheetHeader className="p-5 pb-4 border-b border-border/80 bg-card/40">
+        <SheetHeader className="p-5 pr-12 pb-4 border-b border-border/80 bg-card/40">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <SheetTitle className="text-sm font-bold tracking-tight text-foreground dark:text-[#F5F8FF]">Activity & Alerts</SheetTitle>

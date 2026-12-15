@@ -47,7 +47,7 @@ function TrendChart({
 
   return (
     <div className="card-surface rounded-2xl p-5 overflow-hidden transition-all">
-      <div className="mb-5 flex items-center justify-between">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-3">
           <div
             className="flex h-10 w-10 items-center justify-center rounded-xl border shadow-xs"

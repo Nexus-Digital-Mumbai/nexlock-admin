@@ -363,7 +363,7 @@ function NotificationsPage() {
         description="Monitor system events, broadcast alert messages to store managers, and configure delivery preferences."
         breadcrumbs={[{ label: "Nexus", to: "/" }, { label: "Notifications" }]}
         actions={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button size="sm" onClick={() => setSendDialogOpen(true)} className="h-9 gap-1.5 text-xs font-semibold shadow-xs">
               <Send className="h-4 w-4" />Broadcast Message
             </Button>
@@ -494,7 +494,7 @@ function NotificationsPage() {
             {preferenceEvents.map((ev) => (
               <div key={ev.key} className="space-y-2 p-3 rounded-xl border border-border/60 bg-muted/15">
                 <span className="text-xs font-semibold text-foreground">{ev.label}</span>
-                <div className="grid grid-cols-4 gap-2 text-center pt-1">
+                <div className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4 pt-1">
                   <label className="flex flex-col items-center gap-1.5 cursor-pointer">
                     <span className="text-[9px] text-muted-foreground uppercase font-bold tracking-wider">In-App</span>
                     <Checkbox
