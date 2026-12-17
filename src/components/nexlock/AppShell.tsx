@@ -3,6 +3,7 @@ import { useState, type ReactNode } from "react";
 import {
   LayoutDashboard,
   Store,
+  ContactRound,
   Users,
   Smartphone,
   LogOut,
@@ -51,6 +52,7 @@ type NavItem = {
 const nav: NavItem[] = [
   { to: "/", label: "Dashboard", icon: LayoutDashboard, exact: true },
   { to: "/dealers", label: "Dealers", icon: Store },
+  { to: "/staff", label: "Staff", icon: ContactRound },
   { to: "/customers", label: "Customers", icon: Users },
   { to: "/devices", label: "Devices", icon: Smartphone },
   { to: "/analytics", label: "Analytics", icon: BarChart3 },
@@ -78,6 +80,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     ? distributorNav
     : nav.filter((item) => {
         if (item.to === "/dealers" && !userPermissions.includes("dealer.read")) return false;
+        if (item.to === "/staff" && user?.role !== "Super Admin") return false;
         if (item.to === "/customers" && !userPermissions.includes("customer.read")) return false;
         if (item.to === "/devices" && !userPermissions.includes("device.read")) return false;
         if (item.to === "/analytics" && user?.role !== "Super Admin") return false;
@@ -111,13 +114,13 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Desktop Frosted Sidebar */}
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 flex flex-col bg-sidebar backdrop-blur-2xl border-r border-sidebar-border transition-all duration-300 ease-in-out shadow-[0_20px_50px_rgba(7,27,94,0.06)] dark:shadow-[0_20px_50px_rgba(2,11,28,0.7)]",
+          "fixed inset-y-0 left-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-sidebar backdrop-blur-2xl border-r border-sidebar-border transition-all duration-300 ease-in-out shadow-[0_20px_50px_rgba(7,27,94,0.06)] dark:shadow-[0_20px_50px_rgba(2,11,28,0.7)]",
           collapsed ? "w-[80px]" : "w-[260px]",
-          "hidden md:flex",
+          "hidden lg:flex",
         )}
       >
         {/* Brand Header */}
-        <div className="flex h-20 items-center justify-between border-b border-sidebar-border/80 px-5">
+        <div className="flex h-20 shrink-0 items-center justify-between border-b border-sidebar-border/80 px-5">
           {collapsed ? (
             <div className="mx-auto">
               <Logo size="md" withPulse={true} />
@@ -141,7 +144,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
 
         {/* Navigation list */}
-        <nav className="flex-1 space-y-1.5 overflow-y-auto px-3.5 py-5">
+        <nav className="min-h-32 flex-1 space-y-1.5 overflow-y-auto overscroll-contain px-3.5 py-5">
           {allowedNav.map((item) => {
             const active = item.exact ? pathname === item.to : pathname.startsWith(item.to);
             const Icon = item.icon;
@@ -263,10 +266,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       {mobileOpen && (
         <>
           <div
-            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm md:hidden animate-fade-in"
+            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-sm lg:hidden animate-fade-in"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col bg-white/95 dark:bg-[#061329] border-r border-white/80 dark:border-[#164675] backdrop-blur-2xl text-foreground dark:text-[#F5F8FF] md:hidden shadow-2xl animate-in slide-in-from-left duration-200">
+          <aside className="fixed inset-y-0 left-0 z-50 flex w-[min(280px,100vw)] flex-col bg-white/95 dark:bg-[#061329] border-r border-white/80 dark:border-[#164675] backdrop-blur-2xl text-foreground dark:text-[#F5F8FF] lg:hidden shadow-2xl animate-in slide-in-from-left duration-200">
             <div className="flex h-18 items-center justify-between border-b border-white/70 dark:border-[#164675] px-5">
               <Logo />
               <button
@@ -315,16 +318,16 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Main Content Area */}
       <div
         className={cn(
-          "flex min-h-screen flex-col transition-all duration-300 ease-in-out",
-          collapsed ? "md:pl-[80px]" : "md:pl-[260px]"
+          "flex min-h-screen flex-col lg:transition-[padding-left] lg:duration-300 lg:ease-in-out",
+          collapsed ? "lg:pl-[80px]" : "lg:pl-[260px]"
         )}
       >
         <ListSearchProvider key={pathname}>
         {/* Floating Glass Top Bar */}
-        <header className="sticky top-0 z-30 flex h-20 items-center justify-between gap-4 px-5 md:px-8 py-3">
-          <div className="flex items-center gap-3 flex-1">
+        <header className="sticky top-0 z-30 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-2 bg-sidebar/90 px-3 py-2 backdrop-blur-xl sm:flex sm:h-20 sm:justify-between sm:gap-4 sm:px-5 lg:px-8">
+          <div className="contents sm:flex sm:min-w-0 sm:flex-1 sm:items-center sm:gap-3">
             <button
-              className="rounded-full h-11 w-11 flex items-center justify-center glass-pill text-foreground hover:border-primary/40 md:hidden shadow-xs"
+              className="rounded-full h-11 w-11 shrink-0 flex items-center justify-center glass-pill text-foreground hover:border-primary/40 lg:hidden shadow-xs"
               onClick={() => setMobileOpen(true)}
               aria-label="Open navigation menu"
             >
@@ -336,7 +339,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
 
           {/* Right Action Icons: Notification Pill, Theme Switcher, User Capsule */}
-          <div className="flex items-center gap-3">
+          <div className="col-start-2 row-start-1 flex flex-wrap sm:flex-nowrap shrink-0 items-center justify-end gap-2 sm:gap-3">
             <NotificationDrawer />
 
             {/* Official Nexus Theme Toggle */}
@@ -345,7 +348,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {/* User Capsule */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="flex items-center gap-3 h-11 pl-1.5 pr-4 rounded-full glass-pill hover:border-primary/40 hover:bg-white/80 dark:hover:bg-[#0B1D38] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
+                <button className="flex items-center gap-3 h-11 px-1.5 sm:pr-4 rounded-full glass-pill hover:border-primary/40 hover:bg-white/80 dark:hover:bg-[#0B1D38] transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
                   <Avatar className="h-8 w-8 ring-2 ring-white/80 dark:ring-[#164675] shadow-xs">
                     <AvatarFallback className="bg-primary/15 dark:bg-[#006BFF]/20 text-primary dark:text-[#00D4FF] text-xs font-bold">
                       {(user?.name || "Somya Tiwari")
@@ -356,8 +359,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                         .toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="hidden text-left sm:block">
-                    <div className="text-xs font-bold leading-tight text-foreground dark:text-[#F5F8FF]">
+                  <div className="hidden min-w-0 max-w-32 text-left sm:block">
+                    <div className="truncate text-xs font-bold leading-tight text-foreground dark:text-[#F5F8FF]">
                       {user?.name || "Somya Tiwari"}
                     </div>
                     <div className="text-[10px] leading-tight text-muted-foreground dark:text-[#8CA5C8]">
@@ -404,7 +407,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </header>
 
         {/* Page Main Content */}
-        <main className="flex-1 p-5 md:p-8 animate-fade-up max-w-[1600px] w-full mx-auto">
+        <main className="min-w-0 flex-1 p-3 sm:p-5 xl:p-8 animate-fade-up max-w-[1600px] w-full mx-auto">
           {children}
         </main>
         </ListSearchProvider>

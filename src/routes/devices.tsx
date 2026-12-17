@@ -397,7 +397,7 @@ function DevicesPage() {
         breadcrumbs={[{ label: "Nexus", to: "/" }, { label: "Devices" }]}
       />
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4">
         {fleetCards.map(({ status, stat, label, icon, tone }) => (
           <button
             key={stat}
@@ -823,6 +823,37 @@ function DevicesPage() {
                         {assigningDep ? "Assigning…" : "Assign DEP (Zero-Touch)"}
                       </Button>
                     )}
+
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 text-xs font-semibold border-border/80 hover:bg-muted"
+                      disabled={sendingCommand !== null || selectedDevice.enrollmentStatus !== "ENROLLED"}
+                      onClick={() => handleDeviceCommand("LOCK", selectedDevice)}
+                    >
+                      <Lock className="mr-1.5 h-3.5 w-3.5 text-warning" />
+                      {sendingCommand === "LOCK" ? "Queuing…" : "Force Lock"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 text-xs font-semibold border-border/80 hover:bg-muted"
+                      disabled={sendingCommand !== null || selectedDevice.enrollmentStatus !== "ENROLLED"}
+                      onClick={() => handleDeviceCommand("UNLOCK", selectedDevice)}
+                    >
+                      <Unlock className="mr-1.5 h-3.5 w-3.5 text-emerald-500" />
+                      {sendingCommand === "UNLOCK" ? "Queuing…" : "Force Unlock"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      className="h-8 text-xs font-semibold border-destructive/30 text-destructive hover:bg-destructive/10"
+                      disabled={sendingCommand !== null || selectedDevice.enrollmentStatus !== "ENROLLED"}
+                      onClick={() => setReleaseRow(selectedDevice)}
+                    >
+                      <ShieldOff className="mr-1.5 h-3.5 w-3.5" />
+                      {sendingCommand === "RELEASE_DEVICE" ? "Releasing…" : "Force Release"}
+                    </Button>
                   </div>
                   {selectedDevice.enrollmentStatus !== "ENROLLED" && (
                     <p className="text-[11px] text-muted-foreground mt-2 italic">Commands require device enrollment.</p>

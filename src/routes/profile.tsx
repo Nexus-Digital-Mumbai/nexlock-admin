@@ -201,7 +201,7 @@ function ProfilePage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[300px_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[300px_minmax(0,1fr)]">
         {/* Left — Identity Card */}
         <div className="space-y-5">
           <div className="card-surface relative flex flex-col items-center rounded-2xl border border-border/80 p-6 text-center shadow-sm overflow-hidden">

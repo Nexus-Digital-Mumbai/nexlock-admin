@@ -264,7 +264,7 @@ function RolesPage() {
         }
       />
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 xl:grid-cols-4">
         <KpiCard label="Defined Roles" value={total.toString()} sub="Access tier categories" icon={ShieldCheck} tone="primary" />
         <KpiCard label="Permission Points" value={allPerms.length.toString()} sub="Granular feature gates" icon={KeyRound} tone="primary" />
         <KpiCard label="Assigned Operators" value={items.reduce((s, r) => s + r.userCount, 0).toString()} sub="Active personnel" icon={Shield} tone="success" />

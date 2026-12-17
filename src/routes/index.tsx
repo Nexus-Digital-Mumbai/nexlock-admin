@@ -360,7 +360,7 @@ function Dashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
           <Button
             variant="outline"
             size="sm"
@@ -384,7 +384,7 @@ function Dashboard() {
       </div>
 
       {/* 2. Top Row: 4 Metric Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 2xl:grid-cols-4">
         <Link to="/dealers" className="block focus:outline-none">
           <KpiCard
             label="Total Dealers"
@@ -440,9 +440,9 @@ function Dashboard() {
       </div>
 
       {/* 3. Middle Row: Device Analytics + Remote Device Control */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         {/* Device Analytics Card (Left: 7 cols) */}
-        <div className="card-surface lg:col-span-7 flex flex-col justify-between p-6">
+        <div className="card-surface xl:col-span-7 min-w-0 flex flex-col justify-between p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 dark:bg-[#006BFF]/15 text-primary dark:text-[#00D4FF] border border-primary/20 dark:border-[#006BFF]/30">
@@ -454,7 +454,7 @@ function Dashboard() {
             </div>
 
             {/* Timeframe selector pills */}
-            <div className="flex items-center gap-1.5 self-start sm:self-auto">
+            <div className="flex flex-wrap items-center gap-1.5 self-start sm:self-auto">
               <div className="flex items-center rounded-full bg-white/80 dark:bg-[#061329] border border-white/80 dark:border-[#164675] p-1 text-xs">
                 {["7D", "30D", "90D", "1Y"].map((range) => (
                   <button
@@ -481,7 +481,7 @@ function Dashboard() {
           </div>
 
           {/* Legend */}
-          <div className="flex items-center gap-5 text-xs text-muted-foreground dark:text-[#8CA5C8] mb-4">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted-foreground dark:text-[#8CA5C8] mb-4">
             <span className="flex items-center gap-1.5 font-medium text-foreground dark:text-[#F5F8FF]">
               <span className="h-2 w-2 rounded-full bg-[#0755D8] dark:bg-[#006BFF]" /> Enrolled
             </span>
@@ -554,7 +554,7 @@ function Dashboard() {
         </div>
 
         {/* Remote Device Control Card (Right: 5 cols) */}
-        <div className="card-surface lg:col-span-5 flex flex-col justify-between p-6">
+        <div className="card-surface xl:col-span-5 min-w-0 flex flex-col justify-between p-6">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10 dark:bg-[#006BFF]/15 text-primary dark:text-[#00D4FF] border border-primary/20 dark:border-[#006BFF]/30">
@@ -576,7 +576,7 @@ function Dashboard() {
           </div>
 
           {/* Interactive 3D Phone Mockup with glowing shield lock */}
-          <div className="my-4 flex items-center justify-between gap-4">
+          <div className="my-4 flex flex-wrap items-center justify-between gap-4">
             <div className="relative flex items-center justify-center pl-2">
               {/* Radial glow background */}
               <div className="absolute h-36 w-36 rounded-full bg-gradient-to-tr from-[#0755D8]/20 dark:from-[#006BFF]/30 via-[#008CFF]/15 dark:via-[#00D4FF]/20 to-transparent blur-2xl" />
@@ -599,7 +599,7 @@ function Dashboard() {
             </div>
 
             {/* Action Buttons from Reference Design */}
-            <div className="flex-1 space-y-3 pr-2">
+            <div className="min-w-36 flex-1 space-y-3 pr-2">
               <Link to="/devices" className="block">
                 <Button
                   className="w-full h-12 rounded-2xl bg-gradient-to-r from-[#0755D8] to-[#008CFF] hover:from-[#008CFF] hover:to-[#0755D8] dark:from-[#006BFF] dark:to-[#00D4FF] text-white dark:text-[#020B1C] text-xs font-bold gap-2 shadow-[0_4px_16px_rgba(7,85,216,0.25)] dark:shadow-[0_4px_16px_rgba(0,107,255,0.35)] transition-all cursor-pointer"
@@ -635,7 +635,7 @@ function Dashboard() {
       </div>
 
       {/* 4. Bottom Row: 4 Specialized Cards from Reference Design */}
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 2xl:grid-cols-4">
         {/* Card 1: Device Status Overview (Donut Chart) */}
         <div className="card-surface flex flex-col justify-between p-5">
           <div className="flex items-center justify-between">
@@ -647,7 +647,7 @@ function Dashboard() {
             </span>
           </div>
 
-          <div className="my-3 flex items-center justify-between gap-2">
+          <div className="my-3 flex flex-wrap items-center justify-between gap-2">
             {/* Donut Chart */}
             <div className="relative h-28 w-28 shrink-0">
               <ResponsiveContainer width="100%" height="100%">

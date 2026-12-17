@@ -254,11 +254,11 @@ export function DataTable<T>({
   };
 
   return (
-    <div className="card-surface overflow-hidden rounded-3xl transition-all">
+    <div className="card-surface min-w-0 overflow-hidden rounded-3xl transition-all">
       {/* Table Toolbar */}
-      <div className="flex flex-col gap-3 border-b border-border/60 p-4 md:flex-row md:items-center md:justify-between bg-white/40 dark:bg-[#061329]/60 backdrop-blur-md">
+      <div className="flex flex-col gap-3 border-b border-border/60 p-4 md:flex-row md:flex-wrap md:items-center md:justify-between bg-white/40 dark:bg-[#061329]/60 backdrop-blur-md">
         {!hideSearch && (
-          <div className="relative w-full md:max-w-sm">
+          <div className="relative min-w-0 w-full md:max-w-sm md:flex-1 md:basis-48">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/80" />
             <Input
               value={query}
@@ -344,7 +344,7 @@ export function DataTable<T>({
                   <th key={String(c.key)} className={cn("px-4 py-3.5 text-left font-semibold", c.className)}>
                     {c.sortable ? (
                       <button
-                        className="inline-flex items-center gap-1.5 hover:text-foreground transition-colors group cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-left hover:text-foreground transition-colors group cursor-pointer"
                         onClick={() => setSort((s) => {
                           const k = String(c.key);
                           if (s?.key !== k) return { key: k, dir: "asc" };
@@ -488,7 +488,7 @@ export function DataTable<T>({
         <div>
           Showing <span className="font-semibold text-foreground font-mono">{sorted.length === 0 ? 0 : start + 1}–{Math.min(start + pageSize, sorted.length)}</span> of <span className="font-semibold text-foreground font-mono">{sorted.length}</span> records
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
           <Button
             variant="outline"
             size="sm"
