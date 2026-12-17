@@ -109,7 +109,7 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const isAuthRoute = pathname === "/login" || pathname === "/distributor-login" || pathname === "/privacy" || pathname === "/terms";
+  const isAuthRoute = pathname === "/login" || pathname === "/distributor-login" || pathname === "/reset-password" || pathname === "/privacy" || pathname === "/terms";
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>

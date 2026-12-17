@@ -34,7 +34,7 @@ function PrivacyPolicyPage() {
   return (
     <div className="min-h-screen bg-background text-foreground antialiased selection:bg-primary/20">
       <header className="sticky top-0 z-20 border-b border-border/80 bg-card/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-4xl items-center justify-between px-6 py-4">
+        <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-2 px-3 sm:px-6 py-4">
           <Link to="/login" className="flex items-center gap-2">
             <Logo />
           </Link>
@@ -72,7 +72,7 @@ function PrivacyPolicyPage() {
                 Document Revision Date: <span className="text-foreground">{doc.lastUpdated}</span>
               </p>
             </div>
-            <div className="whitespace-pre-line text-sm leading-relaxed text-foreground/85 space-y-4">
+            <div className="whitespace-pre-line [overflow-wrap:anywhere] text-sm leading-relaxed text-foreground/85 space-y-4">
               {doc.content}
             </div>
           </article>

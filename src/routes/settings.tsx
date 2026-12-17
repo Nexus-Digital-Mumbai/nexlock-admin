@@ -100,7 +100,7 @@ interface IosMdmStatus {
 function StatusRow({ label, description, ok }: { label: string; description: string; ok: boolean }) {
   return (
     <div className={cn(
-      "col-span-2 flex items-center justify-between rounded-xl border p-4.5 transition-all duration-200",
+      "col-span-full flex items-center justify-between rounded-xl border p-4.5 transition-all duration-200",
       ok
         ? "border-emerald-500/20 bg-emerald-500/[0.03] hover:border-emerald-500/30"
         : "border-border/70 bg-card/40 hover:border-border"
@@ -184,7 +184,7 @@ function SectionCard({
 function ToggleRow({ label, description, value, onChange }: { label: string; description: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
     <div className={cn(
-      "col-span-2 flex items-center justify-between rounded-xl border p-4.5 transition-all duration-200 cursor-pointer select-none",
+      "col-span-full flex items-center justify-between rounded-xl border p-4.5 transition-all duration-200 cursor-pointer select-none",
       value
         ? "border-primary/30 bg-primary/[0.03] shadow-xs"
         : "border-border/70 bg-card/40 hover:border-border"
@@ -296,7 +296,7 @@ function SettingsPage() {
         }
       />
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[250px_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[250px_minmax(0,1fr)]">
         {/* Navigation Sidebar */}
         <div className="space-y-4">
           <nav className="card-surface rounded-2xl border border-border/80 p-2 space-y-1 shadow-xs">
@@ -575,7 +575,7 @@ function SettingsPage() {
               badge="Apple Supervised"
             >
               {iosMdmLoading && !iosMdmStatus ? (
-                <div className="col-span-2 flex flex-col items-center justify-center py-10 gap-3 text-sm text-muted-foreground">
+                <div className="col-span-full flex flex-col items-center justify-center py-10 gap-3 text-sm text-muted-foreground">
                   <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
                   <span>Querying Apple MDM status and certificates…</span>
                 </div>
@@ -613,7 +613,7 @@ function SettingsPage() {
                   />
                 </>
               ) : (
-                <div className="col-span-2 rounded-xl border border-border/80 bg-muted/20 p-8 text-center text-sm text-muted-foreground">
+                <div className="col-span-full rounded-xl border border-border/80 bg-muted/20 p-8 text-center text-sm text-muted-foreground">
                   <Apple className="mx-auto h-8 w-8 text-muted-foreground/40 mb-2" />
                   <p className="font-medium text-foreground">Could not query iOS MDM status</p>
                   <p className="text-xs text-muted-foreground mt-1">Verify backend Apple APNs certificates and NanoMDM environment credentials.</p>
@@ -630,7 +630,7 @@ function SettingsPage() {
               icon={RefreshCw}
               badge="Android Build"
             >
-              <div className="col-span-2 mb-2 rounded-xl border border-primary/20 bg-primary/[0.04] p-4 flex items-start gap-3">
+              <div className="col-span-full mb-2 rounded-xl border border-primary/20 bg-primary/[0.04] p-4 flex items-start gap-3">
                 <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0 mt-0.5">
                   <Smartphone className="h-4 w-4" />
                 </div>
@@ -768,7 +768,7 @@ function SettingsPage() {
 
           {/* Floating Unsaved Changes Bar */}
           {dirty && (
-            <div className="sticky bottom-6 z-20 flex items-center justify-between rounded-2xl border border-primary/30 bg-background/95 backdrop-blur-md px-6 py-4 shadow-xl shadow-primary/10">
+            <div className="sticky bottom-3 z-20 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-primary/30 bg-background/95 backdrop-blur-md px-6 py-4 shadow-xl shadow-primary/10">
               <div className="flex items-center gap-3">
                 <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-500 border border-amber-500/25">
                   <AlertTriangle className="h-4 w-4" />
