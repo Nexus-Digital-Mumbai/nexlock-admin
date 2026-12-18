@@ -41,7 +41,7 @@ export default defineConfig({
     server: {
       proxy: {
         "/api": {
-          target: "https://api.nexusdig.in",
+          target: "https://nexlock-backend.onrender.com",
           changeOrigin: true,
           secure: false,
           configure: (proxy) => {
@@ -50,7 +50,7 @@ export default defineConfig({
                 process.env.VITE_BACKEND_TARGET ||
                 (isLocalBackendAlive
                   ? "http://127.0.0.1:5000"
-                  : "https://api.nexusdig.in");
+                  : "https://nexlock-backend.onrender.com");
               options.target = new URL(target);
             });
           },
