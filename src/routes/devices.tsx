@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import {
@@ -89,17 +89,34 @@ const fleetCards = [
 ] as const;
 
 function DevicesPage() {
-  const [devices, setDevices] = useState<DeviceData[]>([]);
+  const [result, setResult] = useState<{
+    key: string;
+    rows: DeviceData[];
+    total: number;
+    error?: string;
+  } | null>(null);
   const [dealers, setDealers] = useState<DealerOption[]>([]);
 
-  const [loading, setLoading] = useState(false);
-  const [pagination, setPagination] = useState({ page: 1, limit: 10, total: 0, pages: 1 });
-
   const { query: search, setQuery: setSearch, term } = useListSearch();
+  const deviceTerm = search.trim();
+  // The customer service issues CUS-<year>-<sequence> with at least six sequence digits.
+  const customerCode = /^CUS-\d{4}-\d{6,}$/.test(deviceTerm) ? deviceTerm : "";
   const [dealerFilter, setDealerFilter] = useState("all");
 
   const [fleetFilter, setFleetFilter] = useState<(typeof fleetCards)[number]["status"]>(null);
-  const latestRequest = useRef(0);
+  const [revision, setRevision] = useState(0);
+  const refreshDevices = () => setRevision(value => value + 1);
+  const filtersKey = JSON.stringify([deviceTerm, dealerFilter, fleetFilter]);
+  const [cursor, setCursor] = useState({ filtersKey, page: 1 });
+  const requestedPage = cursor.filtersKey === filtersKey ? cursor.page : 1;
+  const apiPage = customerCode ? 1 : requestedPage;
+  const requestKey = JSON.stringify([filtersKey, apiPage, revision]);
+  const current = result?.key === requestKey ? result : null;
+  const total = current?.total ?? 0;
+  const pages = Math.ceil(total / 10);
+  const page = Math.min(requestedPage, Math.max(1, pages));
+  const rows = current?.rows ?? [];
+  const devices = customerCode ? rows.slice((page - 1) * 10, page * 10) : rows;
 
   const [stats, setStats] = useState({ total: 0, locked: 0, unlocked: 0, released: 0 });
 
@@ -114,31 +131,58 @@ function DevicesPage() {
     apiClient.get("/dealers?limit=1000").then((res) => { if (res.success) setDealers(res.data); });
   }, []);
 
-  const fetchDevices = async (page = 1) => {
-    const request = ++latestRequest.current;
-    setLoading(true);
-    try {
+  useEffect(() => {
+    if (term !== deviceTerm) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    const load = async () => {
       const query = new URLSearchParams({
-        page: String(page),
-        limit: "10",
+        limit: customerCode ? "100" : "10",
         ...(fleetFilter ? { status: fleetFilter } : {}),
         ...(fleetFilter === "Locked" || fleetFilter === "Assigned" ? { enrollmentStatus: "ENROLLED" } : {}),
-        ...(term ? { search: term } : {}),
+        ...(term && !customerCode ? { search: term.replace(/[\\%_]/g, "\\$&") } : {}),
         ...(dealerFilter && dealerFilter !== "all" ? { dealerId: dealerFilter } : {}),
-      }).toString();
-
-      const res = await apiClient.get(`/devices?${query}`);
-      if (request !== latestRequest.current) return;
-      if (res.success) {
-        setDevices(res.data);
-        if (res.meta?.pagination) {
-          const pg = res.meta.pagination;
-          setPagination({ page: pg.page, limit: pg.limit, total: pg.total, pages: pg.pages });
+      });
+      try {
+        const matches = new Map<string, DeviceData>();
+        for (let next = apiPage; ; next++) {
+          query.set("page", String(next));
+          const res = await apiClient.get(`/devices?${query}`, { signal });
+          if (signal.aborted) return;
+          const pg = res.meta?.pagination;
+          if (!res.success || !Array.isArray(res.data) || pg?.page !== next ||
+              !Number.isInteger(pg.pages) || !Number.isInteger(pg.total)) {
+            throw new Error("The device list could not be verified. Please retry.");
+          }
+          if (!customerCode) {
+            if (next > Math.max(1, pg.pages)) {
+              setCursor({ filtersKey, page: Math.max(1, pg.pages) });
+              return;
+            }
+            setResult({ key: requestKey, rows: res.data, total: pg.total });
+            return;
+          }
+          for (const device of res.data as DeviceData[]) {
+            if (device.customer?.customerCode === customerCode) matches.set(device.id, device);
+          }
+          if (next >= pg.pages) break;
         }
+        setResult({ key: requestKey, rows: [...matches.values()], total: matches.size });
+      } catch (err) {
+        if (!signal.aborted) setResult({
+          key: requestKey, rows: [], total: 0,
+          error: err instanceof Error ? err.message : "Please try again.",
+        });
       }
+    };
+    void load();
+    return () => controller.abort();
+  }, [apiPage, requestKey, filtersKey, term, deviceTerm, customerCode, fleetFilter, dealerFilter]);
 
-      const summaryRes = await apiClient.get("/bi/summary");
-      if (request === latestRequest.current && summaryRes.success) {
+  useEffect(() => {
+    const controller = new AbortController();
+    apiClient.get("/bi/summary", { signal: controller.signal }).then(summaryRes => {
+      if (!controller.signal.aborted && summaryRes.success) {
         setStats({
           total: summaryRes.data.totalDevicesEnrolled,
           locked: summaryRes.data.devicesLocked,
@@ -146,16 +190,11 @@ function DevicesPage() {
           released: summaryRes.data.devicesReleased,
         });
       }
-    } catch (err: any) {
-      if (request === latestRequest.current) toast.error("Failed to load devices list", { description: err.message });
-    } finally {
-      if (request === latestRequest.current) setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchDevices(1);
-  }, [term, dealerFilter, fleetFilter]);
+    }).catch(err => {
+      if (!controller.signal.aborted) toast.error("Failed to load fleet summary", { description: err.message });
+    });
+    return () => controller.abort();
+  }, [revision]);
 
   const fetchDeviceDetails = async (device: DeviceData) => {
     setSelectedDevice(device);
@@ -195,7 +234,7 @@ function DevicesPage() {
           description: `${target.deviceCode} will pick it up on its next poll and acknowledge the result.`,
         });
         if (selectedDevice?.id === target.id) await refreshSelectedDevice(target.id);
-        fetchDevices(pagination.page);
+        refreshDevices();
       }
     } catch (err: any) {
       toast.error(`Failed to queue ${commandType.replace(/_/g, " ")}`, { description: err.message });
@@ -233,7 +272,7 @@ function DevicesPage() {
       if (res.success) {
         toast.success(`${deleteRow.deviceCode} deleted`);
         setDeleteRow(null);
-        fetchDevices(pagination.page);
+        refreshDevices();
       }
     } catch (err: any) {
       toast.error("Failed to delete device", { description: err.message });
@@ -265,7 +304,7 @@ function DevicesPage() {
         toast.success("Serial number updated", { description: `${editSerialRow.deviceCode} → ${trimmed}` });
         setEditSerialRow(null);
         if (selectedDevice?.id === editSerialRow.id) setSelectedDevice({ ...selectedDevice, serialNumber: trimmed });
-        fetchDevices(pagination.page);
+        refreshDevices();
       }
     } catch (err: any) {
       toast.error("Failed to update serial number", { description: err.message });
@@ -364,6 +403,20 @@ function DevicesPage() {
           <span className="text-xs text-muted-foreground/60 italic">In Inventory</span>
         ),
     },
+    {
+      key: "customerCode",
+      header: "Customer ID",
+      className: "whitespace-nowrap",
+      accessor: (r) => r.customer?.customerCode || "—",
+      render: (r) =>
+        r.customer?.customerCode ? (
+          <span className="font-mono text-xs font-bold text-primary bg-primary/10 px-2 py-0.5 rounded-md border border-primary/20">
+            {r.customer.customerCode}
+          </span>
+        ) : (
+          <span className="text-muted-foreground">—</span>
+        ),
+    },
     { key: "status", header: "Lock Status", render: (r) => <StatusBadge status={r.status} /> },
     {
       key: "enrolledAt",
@@ -413,17 +466,19 @@ function DevicesPage() {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="glass-toolbar p-4 flex flex-col gap-3 md:flex-row md:items-center">
-        <div className="relative flex-1">
+      <div className="glass-toolbar p-4 grid gap-3 md:grid-cols-[minmax(0,1fr)_16rem]">
+        <div className="relative min-w-0">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#4B6188]/70 dark:text-[#8CA5C8]/80" />
           <Input
-            placeholder="Search by IMEI, Serial number, Device code, Brand or Model…"
+            aria-label="Search devices by IMEI, serial number, device code, brand, model or customer ID"
+            placeholder="Search by IMEI, Serial Number, Device Code, Brand, Model or Customer ID..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="glass-pill h-10 pl-11 pr-8 w-full text-xs md:text-sm text-[#071B5E] dark:text-[#F5F8FF] placeholder:text-slate-400 dark:placeholder:text-[#8CA5C8]/75 focus-visible:border-[#0755D8] dark:focus-visible:border-[#00D4FF] focus-visible:ring-[#0755D8]/20 dark:focus-visible:ring-[#00D4FF]/25 shadow-xs"
           />
           {search && (
             <button
+              aria-label="Clear device search"
               onClick={() => setSearch("")}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground p-1 rounded-full hover:bg-black/5"
             >
@@ -431,8 +486,7 @@ function DevicesPage() {
             </button>
           )}
         </div>
-
-        <div className="w-full md:w-64">
+        <div>
           <Select value={dealerFilter} onValueChange={setDealerFilter}>
             <SelectTrigger className="glass-pill h-10 text-[#071B5E] dark:text-[#F5F8FF] rounded-full text-xs shadow-xs hover:border-[#0755D8]/40 dark:hover:border-[#00D4FF]/40">
               <SelectValue placeholder="All Dealers" />
@@ -451,24 +505,25 @@ function DevicesPage() {
         data={devices}
         columns={cols}
         rowKey={(r) => r.id}
-        loading={loading}
+        loading={!current}
         rowActions={actions}
         hideSearch
-        emptyTitle={fleetFilter ? "No matching devices" : "No devices enrolled yet"}
-        emptyDescription={fleetFilter ? "Try another fleet card or adjust your search or dealer filter." : "Devices will appear here once enrolled through authorized dealer store applications."}
+        emptyAction={current?.error && <Button size="sm" variant="outline" onClick={refreshDevices}>Retry</Button>}
+        emptyTitle={current?.error ? "Unable to load devices" : deviceTerm ? "No results found" : fleetFilter ? "No matching devices" : "No devices enrolled yet"}
+        emptyDescription={current?.error || (deviceTerm || fleetFilter ? "Check your search or adjust the active filters." : "Devices will appear here once enrolled through authorized dealer store applications.")}
       />
 
-      {pagination.pages > 1 && (
+      {pages > 1 && (
         <div className="flex flex-col sm:flex-row justify-between items-center gap-3 bg-card px-5 py-3 rounded-xl border border-border/80 shadow-xs">
           <span className="text-xs text-muted-foreground font-medium">
-            Page <span className="font-bold text-foreground">{pagination.page}</span> of <span className="font-bold text-foreground">{pagination.pages}</span> ({pagination.total} total devices)
+            Page <span className="font-bold text-foreground">{page}</span> of <span className="font-bold text-foreground">{pages}</span> ({total} total devices)
           </span>
           <div className="flex gap-2">
             <Button
               size="sm"
               variant="outline"
-              disabled={pagination.page <= 1}
-              onClick={() => fetchDevices(pagination.page - 1)}
+              disabled={page <= 1}
+              onClick={() => setCursor({ filtersKey, page: page - 1 })}
               className="h-8 text-xs font-semibold border-border/80"
             >
               Previous
@@ -476,8 +531,8 @@ function DevicesPage() {
             <Button
               size="sm"
               variant="outline"
-              disabled={pagination.page >= pagination.pages}
-              onClick={() => fetchDevices(pagination.page + 1)}
+              disabled={page >= pages}
+              onClick={() => setCursor({ filtersKey, page: page + 1 })}
               className="h-8 text-xs font-semibold border-border/80"
             >
               Next
