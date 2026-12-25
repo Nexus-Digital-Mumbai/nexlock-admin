@@ -81,6 +81,8 @@ type CommandType =
   | "DEV_MODE_DISABLE"
   | "APPLY_RESTRICTIONS";
 
+type ForceCommandType = "FORCE_LOCK" | "FORCE_UNLOCK" | "FORCE_RELEASE" | "FORCE_REENROLL";
+
 const fleetCards = [
   { status: null, stat: "total", label: "Fleet Enrolled", icon: Smartphone, tone: "primary" },
   { status: "Locked", stat: "locked", label: "Locked (Policy Hold)", icon: Lock, tone: "warning" },
@@ -122,7 +124,8 @@ function DevicesPage() {
 
   const [viewOpen, setViewOpen] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<DeviceData | null>(null);
-  const [sendingCommand, setSendingCommand] = useState<CommandType | null>(null);
+  const [sendingCommand, setSendingCommand] = useState<CommandType | ForceCommandType | null>(null);
+  const [forceConfirm, setForceConfirm] = useState<ForceCommandType | null>(null);
   const [releaseConfirmOpen, setReleaseConfirmOpen] = useState(false);
   const [wifiBlockConfirmOpen, setWifiBlockConfirmOpen] = useState(false);
   const [sendingReminder, setSendingReminder] = useState(false);
@@ -151,7 +154,7 @@ function DevicesPage() {
           if (signal.aborted) return;
           const pg = res.meta?.pagination;
           if (!res.success || !Array.isArray(res.data) || pg?.page !== next ||
-              !Number.isInteger(pg.pages) || !Number.isInteger(pg.total)) {
+            !Number.isInteger(pg.pages) || !Number.isInteger(pg.total)) {
             throw new Error("The device list could not be verified. Please retry.");
           }
           if (!customerCode) {
@@ -238,6 +241,26 @@ function DevicesPage() {
       }
     } catch (err: any) {
       toast.error(`Failed to queue ${commandType.replace(/_/g, " ")}`, { description: err.message });
+    } finally {
+      setSendingCommand(null);
+    }
+  };
+
+  // Emergency push for a phone the normal queue can't reach; /mdm/commands rejects these types.
+  const sendForceCommand = async (commandType: ForceCommandType, target: DeviceData) => {
+    setSendingCommand(commandType);
+    try {
+      const res = await apiClient.post("/mdm/force-commands", {
+        deviceId: target.id,
+        commandType,
+      });
+      if (res.success) {
+        toast.success(`${commandType.replace(/_/g, " ")} pushed`, {
+          description: `Sent to ${target.deviceCode}. Its status changes only after the phone confirms.`,
+        });
+      }
+    } catch (err: any) {
+      toast.error(`Failed to send ${commandType.replace(/_/g, " ")}`, { description: err.message });
     } finally {
       setSendingCommand(null);
     }
@@ -346,11 +369,10 @@ function DevicesPage() {
       header: "Platform",
       render: (r) => (
         <span
-          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${
-            r.platform === "IOS"
-              ? "bg-slate-500/10 text-slate-300 border-slate-500/30"
-              : "bg-emerald-500/10 text-emerald-500 border-emerald-500/30"
-          }`}
+          className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full border uppercase tracking-wider ${r.platform === "IOS"
+            ? "bg-slate-500/10 text-slate-300 border-slate-500/30"
+            : "bg-emerald-500/10 text-emerald-500 border-emerald-500/30"
+            }`}
         >
           {r.platform === "IOS" ? <Apple className="h-3 w-3" /> : <Smartphone className="h-3 w-3" />}
           {r.platform === "IOS" ? "iOS" : "Android"}
@@ -549,11 +571,10 @@ function DevicesPage() {
               <span>Device Overview — {selectedDevice?.deviceCode}</span>
               {selectedDevice && (
                 <span
-                  className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider ${
-                    selectedDevice.platform === "IOS"
-                      ? "bg-slate-500/10 text-slate-300 border-slate-500/30"
-                      : "bg-emerald-500/10 text-emerald-500 border-emerald-500/30"
-                  }`}
+                  className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full border uppercase tracking-wider ${selectedDevice.platform === "IOS"
+                    ? "bg-slate-500/10 text-slate-300 border-slate-500/30"
+                    : "bg-emerald-500/10 text-emerald-500 border-emerald-500/30"
+                    }`}
                 >
                   {selectedDevice.platform === "IOS" ? <Apple className="h-3 w-3" /> : <Smartphone className="h-3 w-3" />}
                   {selectedDevice.platform === "IOS" ? "iOS" : "Android"}
@@ -879,36 +900,40 @@ function DevicesPage() {
                       </Button>
                     )}
 
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 text-xs font-semibold border-border/80 hover:bg-muted"
-                      disabled={sendingCommand !== null || selectedDevice.enrollmentStatus !== "ENROLLED"}
-                      onClick={() => handleDeviceCommand("LOCK", selectedDevice)}
-                    >
-                      <Lock className="mr-1.5 h-3.5 w-3.5 text-warning" />
-                      {sendingCommand === "LOCK" ? "Queuing…" : "Force Lock"}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 text-xs font-semibold border-border/80 hover:bg-muted"
-                      disabled={sendingCommand !== null || selectedDevice.enrollmentStatus !== "ENROLLED"}
-                      onClick={() => handleDeviceCommand("UNLOCK", selectedDevice)}
-                    >
-                      <Unlock className="mr-1.5 h-3.5 w-3.5 text-emerald-500" />
-                      {sendingCommand === "UNLOCK" ? "Queuing…" : "Force Unlock"}
-                    </Button>
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      className="h-8 text-xs font-semibold border-destructive/30 text-destructive hover:bg-destructive/10"
-                      disabled={sendingCommand !== null || selectedDevice.enrollmentStatus !== "ENROLLED"}
-                      onClick={() => setReleaseRow(selectedDevice)}
-                    >
-                      <ShieldOff className="mr-1.5 h-3.5 w-3.5" />
-                      {sendingCommand === "RELEASE_DEVICE" ? "Releasing…" : "Force Release"}
-                    </Button>
+                    {selectedDevice.platform === "ANDROID" && (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 text-xs font-semibold border-border/80 hover:bg-muted"
+                          disabled={sendingCommand !== null || selectedDevice.enrollmentStatus !== "ENROLLED"}
+                          onClick={() => setForceConfirm("FORCE_LOCK")}
+                        >
+                          <Lock className="mr-1.5 h-3.5 w-3.5 text-warning" />
+                          {sendingCommand === "FORCE_LOCK" ? "Sending…" : "Force Lock"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 text-xs font-semibold border-border/80 hover:bg-muted"
+                          disabled={sendingCommand !== null || selectedDevice.enrollmentStatus !== "ENROLLED"}
+                          onClick={() => setForceConfirm("FORCE_UNLOCK")}
+                        >
+                          <Unlock className="mr-1.5 h-3.5 w-3.5 text-emerald-500" />
+                          {sendingCommand === "FORCE_UNLOCK" ? "Sending…" : "Force Unlock"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-8 text-xs font-semibold border-destructive/30 text-destructive hover:bg-destructive/10"
+                          disabled={sendingCommand !== null || selectedDevice.enrollmentStatus !== "ENROLLED"}
+                          onClick={() => setForceConfirm("FORCE_RELEASE")}
+                        >
+                          <ShieldOff className="mr-1.5 h-3.5 w-3.5" />
+                          {sendingCommand === "FORCE_RELEASE" ? "Sending…" : "Force Release"}
+                        </Button>
+                      </>
+                    )}
                   </div>
                   {selectedDevice.enrollmentStatus !== "ENROLLED" && (
                     <p className="text-[11px] text-muted-foreground mt-2 italic">Commands require device enrollment.</p>
@@ -941,13 +966,12 @@ function DevicesPage() {
                               <tr key={cmd.id} className="border-b border-border/60 last:border-0 hover:bg-muted/10 transition-colors">
                                 <td className="p-3 font-semibold text-foreground">{cmd.commandType}</td>
                                 <td className="p-3">
-                                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
-                                    cmd.status === "SUCCESS"
-                                      ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
-                                      : cmd.status === "FAILED"
+                                  <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${cmd.status === "SUCCESS"
+                                    ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/20"
+                                    : cmd.status === "FAILED"
                                       ? "bg-rose-500/10 text-rose-500 border-rose-500/20"
                                       : "bg-amber-500/10 text-amber-500 border-amber-500/20"
-                                  }`}>
+                                    }`}>
                                     {cmd.status}
                                   </span>
                                 </td>
@@ -987,6 +1011,18 @@ function DevicesPage() {
         description={releaseRow ? `This permanently settles the EMI hold on ${releaseRow.deviceCode}. The consumer will be permitted to factory-reset the hardware.` : ""}
         confirmLabel="Release Device"
         onConfirm={() => { const r = releaseRow!; setReleaseRow(null); handleDeviceCommand("RELEASE_DEVICE", r); }}
+      />
+
+      <ConfirmDialog
+        open={!!forceConfirm}
+        onOpenChange={(o) => !o && setForceConfirm(null)}
+        title={`${forceConfirm?.replace(/_/g, " ")}: are you sure?`}
+        description={forceConfirm === "FORCE_RELEASE"
+          ? `Removes all restrictions and management from ${selectedDevice?.deviceCode}. The customer can then uninstall the agent and factory-reset the phone. This cannot be undone.`
+          : `Pushes straight to ${selectedDevice?.deviceCode}, skipping the normal queue. Use only if the normal command can't reach this phone.`}
+        confirmLabel={forceConfirm?.replace(/_/g, " ")}
+        destructive={forceConfirm === "FORCE_RELEASE"}
+        onConfirm={() => { if (forceConfirm && selectedDevice) sendForceCommand(forceConfirm, selectedDevice); setForceConfirm(null); }}
       />
 
       <ConfirmDialog
