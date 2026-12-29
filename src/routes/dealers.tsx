@@ -41,7 +41,7 @@ interface DealerRow {
   enabledFeatures: string[];
 }
 
-const DEALER_FEATURE_KEYS = ["WALLPAPER_OVERLAY", "ALARM"] as const;
+const DEALER_FEATURE_KEYS = ["WALLPAPER_OVERLAY", "ALARM", "DEV_MODE"] as const;
 const featureFields: FormField[] = [
   {
     name: "feature_WALLPAPER_OVERLAY",
@@ -54,6 +54,12 @@ const featureFields: FormField[] = [
     label: "Alarm / Buzzer",
     type: "switch",
     helper: "A loud 90-second buzzer that bypasses silent and vibrate mode.",
+  },
+  {
+    name: "feature_DEV_MODE",
+    label: "Developer Mode",
+    type: "switch",
+    helper: "Lets this dealer's staff turn developer options and USB debugging on or off on their customers' Android phones. A phone is easier to tamper with while it is on. Staff must sign out and in again to see it.",
   },
 ];
 
